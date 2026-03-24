@@ -1,0 +1,63 @@
+<%- include("../partials/top", { title: "Purchase Orders", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">Purchase Orders</h1>
+    <div class="muted">Keep receiving practical and tied to inventory transactions.</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/purchase-orders/new">+ New Purchase Order</a>
+  </div>
+</div>
+
+<form method="GET" action="/purchase-orders" class="card grid2">
+  <div class="col-span-full">
+    <label for="q">Search</label>
+    <input id="q" name="q" value="<%= filters.q %>" placeholder="po number or vendor" />
+  </div>
+  <div>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All statuses</option>
+      <% statusOptions.forEach((option) => { %>
+        <option value="<%= option.value %>" <%= filters.status === option.value ? "selected" : "" %>><%= option.label %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="actions" style="align-self:end;">
+    <button type="submit" class="btn-inline">Apply</button>
+    <a class="link" href="/purchase-orders">Clear</a>
+  </div>
+</form>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>PO</th>
+        <th>Vendor</th>
+        <th>Status</th>
+        <th>Items</th>
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% purchaseOrders.forEach((purchaseOrder) => { %>
+        <tr>
+          <td><a href="/purchase-orders/<%= purchaseOrder.id %>"><%= purchaseOrder.po_number %></a></td>
+          <td><%= purchaseOrder.vendor_name || "-" %></td>
+          <td><%= purchaseOrder.status %></td>
+          <td><%= purchaseOrder.item_count || 0 %></td>
+          <td><%= String(purchaseOrder.created_at).slice(0, 19).replace("T", " ") %></td>
+        </tr>
+      <% }) %>
+      <% if (!purchaseOrders.length) { %>
+        <tr>
+          <td colspan="5" class="muted">No purchase orders found.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include("../partials/bottom") %>

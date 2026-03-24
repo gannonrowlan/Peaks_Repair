@@ -1,0 +1,92 @@
+<%- include("../partials/top", { title: "Dashboard", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">Shop Dashboard</h1>
+    <div class="muted">High-signal counts for tickets, PM, inventory, and request backlog.</div>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="card stat-card"><div class="muted">Open tickets</div><div class="stat-value"><%= overview.openTickets %></div></div>
+  <div class="card stat-card"><div class="muted">Avg open age (hrs)</div><div class="stat-value"><%= overview.avgOpenTicketAgeHours.toFixed(1) %></div></div>
+  <div class="card stat-card"><div class="muted">Not repairable</div><div class="stat-value"><%= overview.notRepairableCount %></div></div>
+  <div class="card stat-card"><div class="muted">Done count</div><div class="stat-value"><%= overview.doneCount %></div></div>
+  <div class="card stat-card"><div class="muted">PM due soon</div><div class="stat-value"><%= overview.pmDueSoonCount %></div></div>
+  <div class="card stat-card"><div class="muted">Low stock parts</div><div class="stat-value"><%= overview.lowStockPartsCount %></div></div>
+  <div class="card stat-card"><div class="muted">Request backlog</div><div class="stat-value"><%= overview.requestBacklogCount %></div></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Open Tickets By Status</h2>
+    <% ticketsByStatus.forEach((row) => { %>
+      <div class="item"><b><%= row.status.replaceAll("_", " ") %></b> <span class="muted"><%= row.total %></span></div>
+    <% }) %>
+    <% if (!ticketsByStatus.length) { %>
+      <div class="muted">No open tickets.</div>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Tickets By Priority</h2>
+    <% ticketsByPriority.forEach((row) => { %>
+      <div class="item"><b><%= row.priority %></b> <span class="muted"><%= row.total %></span></div>
+    <% }) %>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Tickets By Department</h2>
+    <% ticketsByDepartment.forEach((row) => { %>
+      <div class="item"><b><%= row.department %></b> <span class="muted"><%= row.total %></span></div>
+    <% }) %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">PM Due Soon</h2>
+    <% if (!duePmPlans.length) { %>
+      <div class="muted">Nothing due in the next 7 days.</div>
+    <% } else { %>
+      <% duePmPlans.forEach((plan) => { %>
+        <div class="item">
+          <a href="/pm-plans/<%= plan.id %>"><%= plan.plan_name %></a>
+          <div class="muted"><%= plan.asset_tag %> - <%= plan.asset_name %> • <%= String(plan.next_due_at).slice(0, 19).replace("T", " ") %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Low Stock Parts</h2>
+    <% if (!lowStockParts.length) { %>
+      <div class="muted">No low-stock parts right now.</div>
+    <% } else { %>
+      <% lowStockParts.forEach((part) => { %>
+        <div class="item">
+          <a href="/parts/<%= part.id %>"><%= part.sku %> - <%= part.part_name %></a>
+          <div class="muted">On hand <%= part.quantity_on_hand %> • Reorder at <%= part.reorder_point %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Request Backlog</h2>
+    <% if (!requestBacklog.length) { %>
+      <div class="muted">No pending work requests.</div>
+    <% } else { %>
+      <% requestBacklog.forEach((request) => { %>
+        <div class="item">
+          <a href="/work-requests/<%= request.id %>"><%= request.title %></a>
+          <div class="muted"><%= request.status %> • <%= request.priority %> • <%= String(request.created_at).slice(0, 19).replace("T", " ") %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include("../partials/bottom") %>

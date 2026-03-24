@@ -1,0 +1,58 @@
+<%- include("../partials/top", { title: vendor.name, currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title"><%= vendor.name %></h1>
+    <div class="muted"><%= vendor.code || "No code" %></div>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="/vendors/<%= vendor.id %>/edit">Edit</a>
+    <form method="POST" action="/vendors/<%= vendor.id %>/delete" class="inline-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="danger btn-inline" onclick="return confirm('Delete this vendor if it has no dependencies?');">Delete</button>
+    </form>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Details</h2>
+    <div class="item"><div class="muted">Contact</div><div><b><%= vendor.contact_name || "-" %></b></div></div>
+    <div class="item"><div class="muted">Email</div><div><b><%= vendor.contact_email || "-" %></b></div></div>
+    <div class="item"><div class="muted">Phone</div><div><b><%= vendor.phone || "-" %></b></div></div>
+    <div class="item" style="padding-bottom:0;"><div class="muted">Notes</div><div><%= vendor.notes || "No notes recorded." %></div></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Linked Parts</h2>
+    <% if (!parts.length) { %>
+      <div class="muted">No parts linked to this vendor.</div>
+    <% } else { %>
+      <% parts.forEach((part) => { %>
+        <div class="item">
+          <a href="/parts/<%= part.id %>"><%= part.sku %> - <%= part.part_name %></a>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Recent Purchase Orders</h2>
+  <% if (!purchaseOrders.length) { %>
+    <div class="muted">No purchase orders for this vendor yet.</div>
+  <% } else { %>
+    <% purchaseOrders.forEach((purchaseOrder) => { %>
+      <div class="item">
+        <a href="/purchase-orders/<%= purchaseOrder.id %>"><%= purchaseOrder.po_number %></a>
+        <div class="muted"><%= purchaseOrder.status %> • <%= String(purchaseOrder.created_at).slice(0, 19).replace("T", " ") %></div>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<%- include("../partials/bottom") %>

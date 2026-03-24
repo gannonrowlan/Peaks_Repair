@@ -1,0 +1,73 @@
+<%- include("../partials/top", { title: "New Work Request", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">New Work Request</h1>
+    <div class="muted">Capture incoming issues before they become approved work.</div>
+  </div>
+  <div class="actions">
+    <a class="link" href="/work-requests">Back to requests</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="POST" action="/work-requests" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="source" value="<%= form.source %>">
+
+  <div class="grid2">
+    <div class="field">
+      <label for="submitted_by_name">Submitted by</label>
+      <input id="submitted_by_name" value="<%= form.submitted_by_name %>" disabled />
+    </div>
+    <div class="field">
+      <label for="submitted_by_email">Email</label>
+      <input id="submitted_by_email" value="<%= form.submitted_by_email %>" disabled />
+    </div>
+    <div class="field col-span-full">
+      <label for="title">Title</label>
+      <input id="title" name="title" value="<%= form.title %>" required />
+    </div>
+    <div class="field col-span-full">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="6" required><%= form.description %></textarea>
+    </div>
+    <div class="field">
+      <label for="asset_id">Asset</label>
+      <select id="asset_id" name="asset_id">
+        <option value="">No asset selected</option>
+        <% assets.forEach((asset) => { %>
+          <option value="<%= asset.id %>" <%= String(form.asset_id || "") === String(asset.id) ? "selected" : "" %>>
+            <%= asset.asset_tag %> - <%= asset.equipment_name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="location_id">Location</label>
+      <select id="location_id" name="location_id">
+        <option value="">No location selected</option>
+        <% locations.forEach((location) => { %>
+          <option value="<%= location.id %>" <%= String(form.location_id || "") === String(location.id) ? "selected" : "" %>>
+            <%= location.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <% priorityOptions.forEach((option) => { %>
+          <option value="<%= option.value %>" <%= form.priority === option.value ? "selected" : "" %>><%= option.label %></option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+
+  <button type="submit">Submit Request</button>
+</form>
+
+<%- include("../partials/bottom") %>

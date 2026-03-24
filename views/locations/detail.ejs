@@ -1,0 +1,62 @@
+<%- include("../partials/top", { title: location.name, currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title"><%= location.name %></h1>
+    <div class="muted"><%= location.code || "No code" %></div>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="/locations/<%= location.id %>/edit">Edit</a>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Details</h2>
+    <div class="item"><div class="muted">Parent location</div><div><b><%= parent ? parent.name : "-" %></b></div></div>
+    <div class="item" style="padding-bottom:0;"><div class="muted">Notes</div><div><%= location.notes || "No notes recorded." %></div></div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0;">Child Locations</h2>
+    <% if (!children.length) { %>
+      <div class="muted">No child locations.</div>
+    <% } else { %>
+      <% children.forEach((child) => { %>
+        <div class="item">
+          <a href="/locations/<%= child.id %>"><%= child.name %></a>
+          <div class="muted"><%= child.code || "-" %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Assets At This Location</h2>
+  <% if (!assets.length) { %>
+    <div class="muted">No assets assigned here.</div>
+  <% } else { %>
+    <% assets.forEach((asset) => { %>
+      <div class="item">
+        <a href="/assets/<%= asset.id %>"><%= asset.asset_tag %> - <%= asset.equipment_name %></a>
+        <div class="muted"><%= asset.status.replaceAll("_", " ") %></div>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Audit Trail</h2>
+  <% if (!audit.length) { %>
+    <div class="muted">No location audit entries yet.</div>
+  <% } else { %>
+    <% audit.forEach((entry) => { %>
+      <div class="item">
+        <div><b><%= entry.summary %></b></div>
+        <div class="muted"><%= entry.user_name || "System" %> • <%= String(entry.created_at).slice(0, 19).replace("T", " ") %></div>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<%- include("../partials/bottom") %>

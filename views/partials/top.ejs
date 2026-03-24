@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+
+  <title><%= title || "Repair Tickets" %></title>
+
+  <!-- Fallback CSP (best practice is Helmet headers in Express) -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    connect-src 'self';
+    style-src 'self' 'unsafe-inline';
+    img-src 'self' data:;
+    script-src 'self';
+    base-uri 'self';
+    form-action 'self';
+    frame-ancestors 'none';
+    upgrade-insecure-requests;
+  ">
+
+  <!-- Keep this path consistent with your app’s static setup -->
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-main">
+      <div class="brand">
+        <a href="/tickets" aria-label="Repair Tickets home">Repair Tickets</a>
+      </div>
+
+      <nav class="user" aria-label="User menu">
+        <% if (currentUser) { %>
+          <span class="user-badge">
+            <%= currentUser.name %> (<%= currentUser.role %>)
+          </span>
+
+          <a class="btn secondary" href="/account/change-password">Account</a>
+
+          <form action="/logout" method="POST" class="inline-form">
+            <% if (csrfToken) { %>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <% } %>
+            <button type="submit">Logout</button>
+          </form>
+
+          <% if (currentUser.role === "OWNER" || currentUser.role === "ADMIN" || currentUser.role === "MANAGER") { %>
+            <a class="btn" href="/admin/users">Admin</a>
+          <% } %>
+        <% } else { %>
+          <a class="btn" href="/login">Login</a>
+        <% } %>
+      </nav>
+    </div>
+
+    <% if (currentUser) { %>
+      <nav class="module-nav" aria-label="Main navigation">
+        <a href="/tickets">Tickets</a>
+        <a href="/work-requests">Requests</a>
+        <a href="/assets">Assets</a>
+        <a href="/locations">Locations</a>
+        <a href="/pm-plans">PM</a>
+        <a href="/parts">Parts</a>
+        <% if (currentUser.role === "OWNER" || currentUser.role === "ADMIN" || currentUser.role === "MANAGER") { %>
+          <a href="/vendors">Vendors</a>
+          <a href="/purchase-orders">POs</a>
+          <a href="/reports">Dashboard</a>
+        <% } %>
+      </nav>
+    <% } %>
+  </header>
+
+  <main id="main" class="container">

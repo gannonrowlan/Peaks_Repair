@@ -1,0 +1,111 @@
+<%- include("../partials/top", { title: workRequest.title, currentUser, csrfToken }) %>
+
+<%
+  const canApprove = currentUser && ["OWNER", "ADMIN", "MANAGER"].includes(currentUser.role);
+%>
+
+<div class="row row-end">
+  <div>
+    <div class="muted"><span class="code">Request #<%= workRequest.id %></span></div>
+    <h1 class="page-title"><%= workRequest.title %></h1>
+    <div class="pills">
+      <span class="pill"><span class="dot"></span>Status: <%= workRequest.status %></span>
+      <span class="pill"><span class="dot"></span>Priority: <%= workRequest.priority %></span>
+      <span class="pill"><span class="dot"></span>Source: <%= workRequest.source.replaceAll("_", " ") %></span>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="link" href="/work-requests">Back</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Request Details</h2>
+    <div class="item"><div class="muted">Submitted by</div><div><b><%= workRequest.submitted_by_name %></b> <span class="muted"><%= workRequest.submitted_by_email || "" %></span></div></div>
+    <div class="item"><div class="muted">Asset</div><div><b><%= workRequest.asset_name || "-" %></b></div></div>
+    <div class="item"><div class="muted">Location</div><div><b><%= workRequest.location_name || "-" %></b></div></div>
+    <div class="item"><div class="muted">Created</div><div><b><%= String(workRequest.created_at).slice(0, 19).replace("T", " ") %></b></div></div>
+    <div class="item" style="padding-bottom:0;">
+      <div class="muted">Description</div>
+      <div><%= workRequest.description %></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Admin Notes</h2>
+    <div><%= workRequest.admin_notes || "No admin notes yet." %></div>
+    <% if (workRequest.converted_ticket_id) { %>
+      <hr class="hr" />
+      <div><a href="/tickets/<%= workRequest.converted_ticket_id %>">Open converted ticket #<%= workRequest.converted_ticket_id %></a></div>
+    <% } %>
+  </div>
+</div>
+
+<% if (canApprove && workRequest.status === "NEW") { %>
+  <div class="grid2">
+    <form method="POST" action="/work-requests/<%= workRequest.id %>/approve" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="approve_notes">Approve notes</label>
+      <textarea id="approve_notes" name="admin_notes" rows="4" placeholder="Optional context for the approval"></textarea>
+      <button type="submit">Approve Request</button>
+    </form>
+
+    <form method="POST" action="/work-requests/<%= workRequest.id %>/decline" class="card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="decline_notes">Decline reason</label>
+      <textarea id="decline_notes" name="admin_notes" rows="4" placeholder="Explain why this request is being declined"></textarea>
+      <button type="submit" class="danger">Decline Request</button>
+    </form>
+  </div>
+<% } %>
+
+<% if (canApprove && workRequest.status === "APPROVED") { %>
+  <form method="POST" action="/work-requests/<%= workRequest.id %>/convert" class="card grid2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="col-span-full">
+      <h2 style="margin-top:0;">Convert To Ticket</h2>
+      <div class="muted">Approved requests become real work orders here.</div>
+    </div>
+    <div>
+      <label for="assigned_to_user_id">Assign to</label>
+      <select id="assigned_to_user_id" name="assigned_to_user_id">
+        <option value="">Unassigned</option>
+        <% users.forEach((user) => { %>
+          <option value="<%= user.id %>"><%= user.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div>
+      <label for="department">Department</label>
+      <select id="department" name="department">
+        <% departmentOptions.forEach((option) => { %>
+          <option value="<%= option.value %>"><%= option.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-span-full">
+      <button type="submit">Convert To Ticket</button>
+    </div>
+  </form>
+<% } %>
+
+<div class="card">
+  <h2 style="margin-top:0;">Audit Trail</h2>
+  <% if (!audit.length) { %>
+    <div class="muted">No request audit entries yet.</div>
+  <% } else { %>
+    <% audit.forEach((entry) => { %>
+      <div class="item">
+        <div><b><%= entry.summary %></b></div>
+        <div class="muted"><%= entry.user_name || "System" %> • <%= String(entry.created_at).slice(0, 19).replace("T", " ") %></div>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<%- include("../partials/bottom") %>

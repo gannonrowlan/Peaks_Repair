@@ -1,0 +1,543 @@
+<%
+  const escapeHtml = (v) => String(v ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+
+  const nl2br = (v) => escapeHtml(v).replaceAll("\n", "<br>");
+
+  const fmtDate = (d) => d ? String(d).slice(0,10) : "-";
+  const fmtTs = (d) => d ? String(d).slice(0,19).replace("T"," ") : "";
+
+  const statusClass = (status) => {
+    switch (String(status || "")) {
+      case "OPEN": return "status-open";
+      case "IN_PROGRESS": return "status-inprogress";
+      case "WAITING_PARTS": return "status-waiting";
+      case "NOT_REPAIRABLE": return "status-notrepairable";
+      case "READY_TO_RETURN": return "status-ready";
+      case "DONE": return "status-done";
+      default: return "";
+    }
+  };
+
+  const priorityClass = (p) => {
+    switch (String(p || "")) {
+      case "LOW": return "pri-low";
+      case "MEDIUM": return "pri-med";
+      case "HIGH": return "pri-high";
+      case "URGENT": return "pri-urgent";
+      default: return "";
+    }
+  };
+
+  const statusOptions = [
+    { value: "OPEN",            label: "Open" },
+    { value: "IN_PROGRESS",     label: "In progress" },
+    { value: "WAITING_PARTS",   label: "Waiting on parts" },
+    { value: "NOT_REPAIRABLE",  label: "Not repairable" },
+    { value: "READY_TO_RETURN", label: "Ready to return" },
+    { value: "DONE",            label: "Done" },
+  ];
+  const statusLabel = (status) => {
+    const o = statusOptions.find(x => x.value === String(status || ""));
+    return o ? o.label : String(status || "");
+  };
+
+  const priorityOptions = ["LOW","MEDIUM","HIGH","URGENT"];
+
+  const departmentOptions = [
+    { value: "AUDIO", label: "Audio" },
+    { value: "VIDEO", label: "Video" },
+    { value: "LIGHTING", label: "Lighting" },
+    { value: "BACKLINE", label: "Backline" },
+    { value: "GIG_ESSENTIALS_POWER", label: "Gig essentials / power" },
+  ];
+  const departmentLabel = (d) => {
+    const o = departmentOptions.find(x => x.value === String(d || ""));
+    return o ? o.label : (d || "-");
+  };
+
+  const displayName = ticket?.equipment_name || ticket?.title || "";
+  const pageTitle = `Ticket #${ticket?.id}${displayName ? ` — ${displayName}` : ""}`;
+%>
+
+<%- include("../partials/top", { title: pageTitle, currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <div class="muted" style="margin-bottom:6px;">
+      <span class="code">Ticket #<%= ticket.id %></span>
+    </div>
+
+    <h1 class="page-title"><%= ticket.equipment_name || ticket.title || "Untitled ticket" %></h1>
+
+    <div class="pills">
+      <span class="pill <%= statusClass(ticket.status) %>">
+        <span class="dot"></span>
+        Status: <%= statusLabel(ticket.status) %>
+      </span>
+
+      <span class="pill <%= priorityClass(ticket.priority) %>">
+        <span class="dot"></span>
+        Priority: <%= ticket.priority %>
+      </span>
+
+      <span class="pill">
+        <span class="dot"></span>
+        Department: <%= departmentLabel(ticket.department) %>
+      </span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a class="link" href="/tickets">← Back</a>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Details</h2>
+
+  <div class="grid2" style="align-items:start;">
+    <div>
+      <div class="item">
+        <div class="muted">Created by</div>
+        <div><b><%= ticket.created_name || "-" %></b></div>
+      </div>
+
+      <div class="item">
+        <div class="muted">Assigned to</div>
+        <div><b><%= ticket.assigned_name || "-" %></b></div>
+      </div>
+
+      <div class="item">
+        <div class="muted">Linked asset</div>
+        <div>
+          <% if (ticket.asset_id) { %>
+            <a href="/assets/<%= ticket.asset_id %>"><b><%= ticket.asset_tag %> - <%= ticket.linked_asset_name %></b></a>
+          <% } else { %>
+            <b>-</b>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="item">
+        <div class="muted">Reported by</div>
+        <div><b><%= ticket.reported_name || ticket.created_name || "-" %></b></div>
+      </div>
+
+      <div class="item">
+        <div class="muted">Serial number</div>
+        <div><b><%= ticket.serial_number || "-" %></b></div>
+      </div>
+
+      <div class="item">
+        <div class="muted">Event taken from</div>
+        <div><b><%= ticket.source_event || "-" %></b></div>
+      </div>
+
+      <div class="item">
+        <div class="muted">Issue found date</div>
+        <div><b><%= fmtDate(ticket.issue_found_date) %></b></div>
+      </div>
+
+      <div class="item">
+        <div class="muted">Location</div>
+        <div><b><%= ticket.location_name || "-" %></b></div>
+      </div>
+
+      <div class="item">
+        <div class="muted">Source links</div>
+        <div>
+          <% if (ticket.work_request_id) { %>
+            <a href="/work-requests/<%= ticket.work_request_id %>">Request #<%= ticket.work_request_id %></a>
+          <% } else if (ticket.pm_plan_id) { %>
+            <a href="/pm-plans/<%= ticket.pm_plan_id %>"><%= ticket.pm_plan_name || `PM Plan #${ticket.pm_plan_id}` %></a>
+          <% } else { %>
+            <b>-</b>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="item" style="padding-bottom:0;">
+    <div class="muted">Notes / extra details</div>
+    <div style="margin-top:6px;">
+      <% if (ticket.description) { %>
+        <%- nl2br(ticket.description) %>
+      <% } else { %>
+        <span class="muted">No notes provided.</span>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Update</h2>
+
+  <form method="POST" action="/tickets/<%= ticket.id %>/update" class="grid2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <% statusOptions.forEach(o => { %>
+          <option value="<%= o.value %>" <%= (ticket.status === o.value) ? "selected" : "" %>><%= o.label %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label for="assigned_to_user_id">Assign to</label>
+      <select id="assigned_to_user_id" name="assigned_to_user_id">
+        <option value="">Unassigned</option>
+        <% (techs || []).forEach(t => { %>
+          <option value="<%= t.id %>" <%= String(ticket.assigned_to_user_id || "") === String(t.id) ? "selected" : "" %>>
+            <%= t.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <% priorityOptions.forEach(p => { %>
+          <option value="<%= p %>" <%= (ticket.priority === p) ? "selected" : "" %>><%= p %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label for="department">Department</label>
+      <select id="department" name="department">
+        <% departmentOptions.forEach(d => { %>
+          <option value="<%= d.value %>" <%= (String(ticket.department || "") === String(d.value)) ? "selected" : "" %>><%= d.label %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label for="asset_id">Asset</label>
+      <select id="asset_id" name="asset_id">
+        <option value="">No asset linked</option>
+        <% (assets || []).forEach((asset) => { %>
+          <option value="<%= asset.id %>" <%= String(ticket.asset_id || "") === String(asset.id) ? "selected" : "" %>>
+            <%= asset.asset_tag %> - <%= asset.equipment_name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label for="location_id">Location</label>
+      <select id="location_id" name="location_id">
+        <option value="">No location linked</option>
+        <% (locations || []).forEach((location) => { %>
+          <option value="<%= location.id %>" <%= String(ticket.location_id || "") === String(location.id) ? "selected" : "" %>>
+            <%= location.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div style="align-self:end;">
+      <button type="submit" class="btn-inline">Save changes</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Equipment + workflow</h2>
+
+  <form method="POST" action="/tickets/<%= ticket.id %>/update" class="grid2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div>
+      <label for="equipment_name">Equipment name</label>
+      <input id="equipment_name" name="equipment_name" value="<%= ticket.equipment_name || ticket.title || '' %>" />
+    </div>
+
+    <div>
+      <label for="serial_number">Serial number</label>
+      <input id="serial_number" name="serial_number" value="<%= ticket.serial_number || '' %>" />
+    </div>
+
+    <div>
+      <label for="source_event">Event taken from</label>
+      <input id="source_event" name="source_event" value="<%= ticket.source_event || '' %>" />
+    </div>
+
+    <div>
+      <label for="issue_found_date">Issue found date</label>
+      <input id="issue_found_date" type="date" name="issue_found_date"
+        value="<%= ticket.issue_found_date ? String(ticket.issue_found_date).slice(0,10) : '' %>" />
+    </div>
+
+    <div style="grid-column:1/-1">
+      <label for="repair_reason">Repair reason</label>
+      <textarea id="repair_reason" name="repair_reason" rows="3"><%= ticket.repair_reason || "" %></textarea>
+    </div>
+
+    <div style="grid-column:1/-1">
+      <label for="troubleshooting_done">Troubleshooting done</label>
+      <textarea id="troubleshooting_done" name="troubleshooting_done" rows="3"><%= ticket.troubleshooting_done || "" %></textarea>
+    </div>
+
+    <div style="grid-column:1/-1">
+      <label for="status_notes">Status notes</label>
+      <textarea id="status_notes" name="status_notes" rows="3"><%= ticket.status_notes || "" %></textarea>
+    </div>
+
+    <div>
+      <label for="parts_ordered_date">Parts ordered date</label>
+      <input id="parts_ordered_date" type="date" name="parts_ordered_date"
+        value="<%= ticket.parts_ordered_date ? String(ticket.parts_ordered_date).slice(0,10) : '' %>" />
+    </div>
+
+    <div style="align-self:end;">
+      <button type="submit" class="btn-inline">Save workflow</button>
+    </div>
+  </form>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Notes</h2>
+
+    <form method="POST" action="/tickets/<%= ticket.id %>/notes">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="note" class="muted" style="margin-bottom:6px;">Add a note</label>
+      <textarea id="note" name="note" rows="3" placeholder="What did you do? What needs to happen next?" required></textarea>
+      <button type="submit">Add note</button>
+    </form>
+
+    <hr class="hr" />
+
+    <% if (!notes || notes.length === 0) { %>
+      <div class="muted">No notes yet.</div>
+    <% } else { %>
+      <% notes.forEach(n => { %>
+        <div class="item">
+          <div>
+            <b><%= n.user_name || "Unknown" %></b>
+            <span class="muted"> • <%= fmtTs(n.created_at) %></span>
+          </div>
+          <div style="margin-top:6px;"><%- nl2br(n.note || "") %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Parts used</h2>
+
+    <% if (inventoryError) { %>
+      <p class="error"><%= inventoryError %></p>
+    <% } %>
+
+    <form method="POST" action="/tickets/<%= ticket.id %>/parts" class="grid2">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+      <div>
+        <label for="part_name">Part</label>
+        <input id="part_name" name="part_name" required placeholder="Lamp, fuse, cable..." />
+      </div>
+
+      <div>
+        <label for="qty">Qty</label>
+        <input id="qty" name="qty" type="number" step="0.01" value="1" required />
+      </div>
+
+      <div>
+        <label for="unit_cost">Unit cost</label>
+        <input id="unit_cost" name="unit_cost" type="number" step="0.01" placeholder="0.00" />
+      </div>
+
+      <div>
+        <label for="vendor">Vendor</label>
+        <input id="vendor" name="vendor" placeholder="B&H, Sweetwater..." />
+      </div>
+
+      <div style="grid-column:1/-1">
+        <button type="submit">Add part</button>
+      </div>
+    </form>
+
+    <hr class="hr" />
+
+    <form method="POST" action="/tickets/<%= ticket.id %>/inventory-parts" class="grid2">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="returnTo" value="/tickets/<%= ticket.id %>">
+
+      <div>
+        <label for="part_id">Catalog part</label>
+        <select id="part_id" name="part_id" required>
+          <option value="">Select a stocked part</option>
+          <% (inventoryParts || []).forEach((part) => { %>
+            <option value="<%= part.id %>">
+              <%= part.sku %> - <%= part.part_name %> (on hand: <%= part.quantity_on_hand %>)
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div>
+        <label for="inventory_qty">Qty</label>
+        <input id="inventory_qty" name="quantity" type="number" step="0.01" min="0.01" value="1" required />
+      </div>
+
+      <div style="grid-column:1/-1">
+        <label for="inventory_notes">Inventory notes</label>
+        <textarea id="inventory_notes" name="notes" rows="3" placeholder="Optional usage note"></textarea>
+      </div>
+
+      <div style="grid-column:1/-1">
+        <button type="submit">Deduct Stock To Ticket</button>
+      </div>
+    </form>
+
+    <hr class="hr" />
+
+    <% if (!parts || parts.length === 0) { %>
+      <div class="muted">No parts logged yet.</div>
+    <% } else { %>
+      <% parts.forEach(p => { %>
+        <div class="item">
+          <div>
+            <b><%= p.part_name %></b> ×<%= p.qty %>
+            <% if (p.unit_cost) { %> ($<%= p.unit_cost %>) <% } %>
+          </div>
+          <div class="muted">by user #<%= p.user_id %> • <%= fmtTs(p.created_at) %></div>
+          <% if (p.catalog_sku) { %>
+            <div class="muted">Catalog: <%= p.catalog_sku %></div>
+          <% } %>
+          <% if (p.vendor) { %>
+            <div class="muted">Vendor: <%= p.vendor %></div>
+          <% } %>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Attachments</h2>
+
+    <% if (typeof uploadError !== "undefined" && uploadError) { %>
+      <p class="error" role="alert" aria-live="polite"><%= uploadError %></p>
+    <% } %>
+
+
+    <form method="POST" action="/tickets/<%= ticket.id %>/attachments" enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="file" class="muted" style="margin-bottom:6px;">Upload a file</label>
+      <input id="file" type="file" name="file" required />
+      <button type="submit">Upload</button>
+    </form>
+
+    <hr class="hr" />
+
+    <% if (!attachments || attachments.length === 0) { %>
+      <div class="muted">No attachments yet.</div>
+    <% } else { %>
+      <% attachments.forEach(a => { %>
+        <div class="item">
+          <div>
+            <a href="/tickets/<%= ticket.id %>/attachments/<%= a.id %>/download"><%= a.original_name || "download" %></a>
+          </div>
+          <div class="muted">by user #<%= a.user_id %> • <%= fmtTs(a.created_at) %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Activity</h2>
+
+    <% if (!activity || activity.length === 0) { %>
+      <div class="muted">No activity yet.</div>
+    <% } else { %>
+      <% activity.forEach(act => { %>
+        <div class="item">
+          <div>
+            <b><%= act.action || "Activity" %></b>
+            <span class="muted"> • <%= act.user_name || "Unknown" %> • <%= fmtTs(act.created_at) %></span>
+          </div>
+          <div style="margin-top:6px;">
+            <% if (act.details) { %>
+              <%- nl2br(act.details) %>
+            <% } else { %>
+              <span class="muted">No details.</span>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Archive</h2>
+
+  <% if (ticket.status === "DONE" && !ticket.archived_done) { %>
+    <div class="muted" style="margin-bottom:10px;">
+      This ticket is marked DONE but is still in Active until you archive it.
+    </div>
+
+    <form method="POST" action="/tickets/<%= ticket.id %>/archive-done">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" style="width:auto;"
+        onclick="return confirm('Move this ticket to Done archive?');"
+      >Archive to Done</button>
+    </form>
+  <% } else if (ticket.status === "DONE" && ticket.archived_done) { %>
+    <div class="muted" style="margin-bottom:10px;">
+      This ticket is currently in the Done archive.
+    </div>
+
+    <form method="POST" action="/tickets/<%= ticket.id %>/unarchive-done">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" style="width:auto;"
+        onclick="return confirm('Remove from Done archive? It will return to Active.');"
+      >Unarchive</button>
+    </form>
+  <% } else if (ticket.status === "NOT_REPAIRABLE") { %>
+    <div class="muted">
+      This ticket is in the Not repairable archive automatically.
+    </div>
+  <% } else { %>
+    <div class="muted">Nothing to archive yet.</div>
+  <% } %>
+</div>
+
+<div class="card danger-zone">
+  <h2 style="margin-top:0;">Danger zone</h2>
+  <div class="muted" style="margin-bottom:10px;">
+    This permanently deletes the ticket and its notes, parts, activity, and attachments.
+  </div>
+    <% const isOwner = currentUser && currentUser.role === "OWNER"; %>
+
+    <% if (isOwner) { %>
+      <form method="POST" action="/tickets/<%= ticket.id %>/delete">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <label for="confirmDelete">Type DELETE to confirm</label>
+        <input id="confirmDelete" name="confirm" placeholder="DELETE" required pattern="DELETE" autocomplete="off" />
+
+        <button type="submit" class="danger">Delete ticket</button>
+      </form>
+    <% } else { %>
+      <div class="muted" style="margin-top:10px;">
+        Only the OWNER can permanently delete tickets.
+      </div>
+    <% } %>
+</div>
+
+<%- include("../partials/bottom") %>

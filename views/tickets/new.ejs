@@ -1,0 +1,144 @@
+<%
+  const priorityOptions = ["LOW","MEDIUM","HIGH","URGENT"];
+
+  const departmentOptions = [
+    { value: "AUDIO", label: "Audio" },
+    { value: "VIDEO", label: "Video" },
+    { value: "LIGHTING", label: "Lighting" },
+    { value: "BACKLINE", label: "Backline" },
+    { value: "GIG_ESSENTIALS_POWER", label: "Gig Essentials / Power" },
+  ];
+
+  const _priority = priority || "MEDIUM";
+  const _department = department || "LIGHTING";
+%>
+
+<%- include("../partials/top", { title: "New Ticket", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">New Ticket</h1>
+    <div class="muted">Create a new repair ticket.</div>
+  </div>
+  <div class="actions">
+    <a class="link" href="/tickets">← Back</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error" role="alert" aria-live="polite"><%= error %></p>
+<% } %>
+
+<form method="POST" action="/tickets" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <!-- Reported by defaults to creator -->
+  <input type="hidden" name="reported_by_user_id" value="<%= reported_by_user_id || currentUser?.id || '' %>">
+
+  <div class="grid2">
+    <div class="field">
+      <label>Reported by</label>
+      <input value="<%= currentUser?.name || 'You' %>" disabled />
+    </div>
+
+    <div class="field">
+      <label for="issue_found_date">Issue found date</label>
+      <input id="issue_found_date" type="date" name="issue_found_date"
+        value="<%= issue_found_date ? String(issue_found_date).slice(0,10) : '' %>" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="equipment_name">Equipment name</label>
+    <input id="equipment_name" name="equipment_name" required value="<%= equipment_name || '' %>" />
+  </div>
+
+  <div class="grid2">
+    <div class="field">
+      <label for="asset_id">Linked asset</label>
+      <select id="asset_id" name="asset_id">
+        <option value="">No asset linked</option>
+        <% (assets || []).forEach((asset) => { %>
+          <option value="<%= asset.id %>" <%= String(asset_id || "") === String(asset.id) ? "selected" : "" %>>
+            <%= asset.asset_tag %> - <%= asset.equipment_name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="location_id">Location</label>
+      <select id="location_id" name="location_id">
+        <option value="">No location linked</option>
+        <% (locations || []).forEach((location) => { %>
+          <option value="<%= location.id %>" <%= String(location_id || "") === String(location.id) ? "selected" : "" %>>
+            <%= location.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="serial_number">Serial number</label>
+    <input id="serial_number" name="serial_number" value="<%= serial_number || '' %>" />
+  </div>
+
+  <div class="field">
+    <label for="source_event">Event taken from</label>
+    <input id="source_event" name="source_event" value="<%= source_event || '' %>" />
+  </div>
+
+  <div class="field">
+    <label for="repair_reason">Repair reason</label>
+    <textarea id="repair_reason" name="repair_reason" rows="3"><%= repair_reason || "" %></textarea>
+  </div>
+
+  <div class="field">
+    <label for="troubleshooting_done">Troubleshooting done</label>
+    <textarea id="troubleshooting_done" name="troubleshooting_done" rows="3"><%= troubleshooting_done || "" %></textarea>
+  </div>
+
+  <div class="field">
+    <label for="description">Notes / extra details</label>
+    <textarea id="description" name="description" rows="4"><%= description || "" %></textarea>
+  </div>
+
+  <div class="grid2">
+    <div class="field">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <% priorityOptions.forEach(p => { %>
+          <option value="<%= p %>" <%= (_priority === p) ? "selected" : "" %>><%= p %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="department">Department</label>
+      <select id="department" name="department">
+        <% departmentOptions.forEach(d => { %>
+          <option value="<%= d.value %>" <%= (_department === d.value) ? "selected" : "" %>>
+            <%= d.label %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="assigned_to_user_id">Assign to</label>
+    <select id="assigned_to_user_id" name="assigned_to_user_id">
+      <option value="">Unassigned</option>
+      <% (techs || []).forEach(t => { %>
+        <option value="<%= t.id %>" <%= String(assigned_to_user_id || "") === String(t.id) ? "selected" : "" %>>
+          <%= t.name %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+
+  <button type="submit">Create</button>
+</form>
+
+<%- include("../partials/bottom") %>

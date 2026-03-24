@@ -1,0 +1,285 @@
+<%
+  const isOwner = currentUser && currentUser.role === "OWNER";
+  const statusClass = (status) => {
+    switch (String(status || "")) {
+      case "OPEN": return "status-open";
+      case "IN_PROGRESS": return "status-inprogress";
+      case "WAITING_PARTS": return "status-waiting";
+      case "NOT_REPAIRABLE": return "status-notrepairable";
+      case "READY_TO_RETURN": return "status-ready";
+      case "DONE": return "status-done";
+      default: return "";
+    }
+  };
+
+  const priorityClass = (p) => {
+    switch (String(p || "")) {
+      case "LOW": return "pri-low";
+      case "MEDIUM": return "pri-med";
+      case "HIGH": return "pri-high";
+      case "URGENT": return "pri-urgent";
+      default: return "";
+    }
+  };
+
+  const statusOptions = [
+    { value: "OPEN",            label: "Open" },
+    { value: "IN_PROGRESS",     label: "In progress" },
+    { value: "WAITING_PARTS",   label: "Waiting on parts" },
+    { value: "NOT_REPAIRABLE",  label: "Not repairable" },
+    { value: "READY_TO_RETURN", label: "Ready to return" },
+    { value: "DONE",            label: "Done" },
+  ];
+
+  const deptOptions = [
+    { value: "AUDIO", label: "Audio" },
+    { value: "VIDEO", label: "Video" },
+    { value: "LIGHTING", label: "Lighting" },
+    { value: "BACKLINE", label: "Backline" },
+    { value: "GIG_ESSENTIALS_POWER", label: "Gig Essentials / Power" },
+  ];
+
+  const priorityOptions = [
+    { value: "LOW", label: "Low" },
+    { value: "MEDIUM", label: "Medium" },
+    { value: "HIGH", label: "High" },
+    { value: "URGENT", label: "Urgent" },
+  ];
+
+  const statusLabel = (status) => {
+    const o = statusOptions.find(x => x.value === String(status || ""));
+    return o ? o.label : String(status || "");
+  };
+
+  const fmtTs = (d) => d ? String(d).slice(0,16).replace("T"," ") : "-"; // drops :SS
+
+  const filterMenuOpen = !!(filters?.status || filters?.assigned || filters?.department || filters?.priority);
+
+  const buildQS = (overrides = {}) => {
+    const p = new URLSearchParams();
+
+    const keep = ["view","status","assigned","q","department","priority","sort","dir"];
+    keep.forEach(k => {
+      const v = (filters && filters[k]) ? String(filters[k]) : "";
+      if (v) p.set(k, v);
+    });
+
+    for (const [k, v] of Object.entries(overrides)) {
+      if (v === null || v === undefined || v === "") p.delete(k);
+      else p.set(k, String(v));
+    }
+
+    return p.toString();
+  };
+
+  const sortLink = (key, label) => {
+    const isActive = String(filters?.sort || "") === key;
+    const currentDir = String(filters?.dir || "desc").toLowerCase();
+    const nextDir = isActive && currentDir === "asc" ? "desc" : "asc";
+
+    const arrow = isActive ? (currentDir === "asc" ? "▲" : "▼") : "↕";
+    const href = "/tickets?" + buildQS({ sort: key, dir: nextDir });
+
+    return `<a class="th-sort ${isActive ? "active" : ""}" href="${href}">${label} <span class="arrow">${arrow}</span></a>`;
+  };
+%>
+
+<%- include("../partials/top", { title: "Tickets", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">Tickets</h1>
+    <div class="muted">Search, filter, and open tickets.</div>
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="/tickets/new">+ New Ticket</a>
+  </div>
+</div>
+
+<div class="card toolbar-card">
+  <a class="btn <%= (view === 'active') ? '' : 'secondary' %>" href="/tickets?<%= buildQS({ view: 'active', status: '' }) %>">
+    Active (<%= counts?.active ?? 0 %>)
+  </a>
+
+  <a class="btn <%= (view === 'done') ? '' : 'secondary' %>" href="/tickets?<%= buildQS({ view: 'done', status: '' }) %>">
+    Archive: Done (<%= counts?.done ?? 0 %>)
+  </a>
+
+  <a class="btn <%= (view === 'not_repairable') ? '' : 'secondary' %>" href="/tickets?<%= buildQS({ view: 'not_repairable', status: '' }) %>">
+    Archive: Not repairable (<%= counts?.not_repairable ?? 0 %>)
+  </a>
+
+  <span class="muted toolbar-note">
+    <% if (view === "done") { %>
+      Done tickets only appear here after you click “Archive”.
+    <% } %>
+    <% if (view === "not_repairable") { %>
+      Tickets move here automatically when set to “Not repairable”.
+    <% } %>
+  </span>
+</div>
+
+<form id="ticketsFilterForm" method="GET" action="/tickets" class="card grid2">
+  <div class="col-span-full">
+    <label for="q">Search</label>
+    <div class="search-inline">
+      <input id="q" name="q" value="<%= filters?.q || "" %>" placeholder="equipment, serial, event" />
+    </div>
+    <div class="muted">Results update as you type.</div>
+  </div>
+
+  <div style="grid-column:1/-1;">
+    <details <%= filterMenuOpen ? "open" : "" %>>
+      <summary class="details-summary">Filters</summary>
+
+      <div class="grid2 mt-12">
+        <div>
+          <label for="status">Status</label>
+
+          <% if (view === "active") { %>
+            <select id="status" name="status">
+              <option value="">All</option>
+              <% statusOptions.forEach(o => { %>
+                <option value="<%= o.value %>" <%= (filters?.status === o.value) ? "selected" : "" %>><%= o.label %></option>
+              <% }) %>
+            </select>
+          <% } else { %>
+            <input value="<%= view === 'done' ? 'Done (archived)' : 'Not repairable' %>" disabled />
+            <input type="hidden" name="status" value="">
+          <% } %>
+        </div>
+
+        <div>
+          <label for="assigned">Assigned to</label>
+          <select id="assigned" name="assigned">
+            <option value="">Anyone</option>
+            <% (techs || []).forEach(u => { %>
+              <option value="<%= u.id %>" <%= String(filters?.assigned || "") === String(u.id) ? "selected" : "" %>>
+                <%= u.name %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label for="department">Department</label>
+          <select id="department" name="department">
+            <option value="">All</option>
+            <% deptOptions.forEach(o => { %>
+              <option value="<%= o.value %>" <%= (filters?.department === o.value) ? "selected" : "" %>><%= o.label %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div>
+          <label for="priority">Priority</label>
+          <select id="priority" name="priority">
+            <option value="">All</option>
+            <% priorityOptions.forEach(o => { %>
+              <option value="<%= o.value %>" <%= (filters?.priority === o.value) ? "selected" : "" %>><%= o.label %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="mt-12">
+        <button type="submit" class="btn-inline">Apply</button>
+        <a class="link ml-10" href="/tickets?<%= buildQS({ status: null, assigned: null, department: null, priority: null }) %>">Clear</a>
+      </div>
+    </details>
+  </div>
+
+</form>
+<% if (isOwner) { %>
+  <form id="bulkDeleteForm" method="POST" action="/tickets/bulk-delete" class="row row-right row-gap-sm">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="returnTo" value="/tickets?<%= buildQS() %>">
+    <input type="hidden" name="ids" id="bulkDeleteIds" value="">
+    <input type="hidden" name="confirm" id="bulkDeleteConfirm" value="">
+    <button type="submit" class="danger" id="bulkDeleteBtn" disabled>Bulk delete</button>
+  </form>
+<% } %>
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <% if (isOwner) { %>
+          <th class="cell-tight"><input type="checkbox" id="selectAllTickets" aria-label="Select all"></th>
+        <% } %>
+        <th><%- sortLink("id", "ID") %></th>
+        <th><%- sortLink("equipment", "Equipment") %></th>
+        <th><%- sortLink("serial", "Serial") %></th>
+        <th><%- sortLink("department", "Department") %></th>
+        <th><%- sortLink("status", "Status") %></th>
+        <th><%- sortLink("priority", "Priority") %></th>
+        <th><%- sortLink("assigned", "Assigned") %></th>
+        <th><%- sortLink("updated", "Updated") %></th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% (tickets || []).forEach(t => { %>
+        <tr>
+          <% if (isOwner) { %>
+            <td><input type="checkbox" class="ticketSelect" value="<%= t.id %>" aria-label="Select ticket #<%= t.id %>"></td>
+          <% } %>
+          <td><a class="code" href="/tickets/<%= t.id %>">#<%= t.id %></a></td>
+          <td>
+            <a href="/tickets/<%= t.id %>"><%= t.equipment_name || "Unnamed equipment" %></a>
+          </td>
+          <td><%= t.serial_number || "-" %></td>
+          <td><%= t.department || "-" %></td>
+
+          <td>
+            <span class="pill <%= statusClass(t.status) %>">
+              <span class="dot"></span>
+              <%= statusLabel(t.status) %>
+            </span>
+          </td>
+
+          <td>
+            <span class="pill <%= priorityClass(t.priority) %>">
+              <span class="dot"></span>
+              <%= t.priority %>
+            </span>
+          </td>
+
+          <td><%= t.assigned_name || "-" %></td>
+          <td><%= fmtTs(t.updated_at) %></td>
+
+          <td class="no-wrap">
+            <% if (view === "active" && t.status === "DONE" && !t.archived_done) { %>
+              <form method="POST" action="/tickets/<%= t.id %>/archive-done" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="returnTo" value="/tickets?<%= buildQS() %>">
+                <button type="submit"
+                  onclick="return confirm('Move ticket #<%= t.id %> to Done archive?');"
+                  class="btn-inline no-margin"
+                >Archive</button>
+              </form>
+            <% } else if (view === "done" && t.status === "DONE" && t.archived_done) { %>
+              <form method="POST" action="/tickets/<%= t.id %>/unarchive-done" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="returnTo" value="/tickets?<%= buildQS() %>">
+                <button type="submit"
+                  onclick="return confirm('Remove ticket #<%= t.id %> from Done archive? It will return to Active.');"
+                  class="btn-inline no-margin"
+                >Unarchive</button>
+              </form>
+            <% } else { %>
+              <span class="muted">—</span>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+
+      <% if (!tickets || tickets.length === 0) { %>
+        <tr>
+          <td colspan="<%= isOwner ? 10 : 9 %>" class="muted">No tickets found.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+<script src="/public/js/tickets_list.js" defer></script>
+<%- include("../partials/bottom") %>

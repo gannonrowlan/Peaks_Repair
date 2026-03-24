@@ -1,0 +1,50 @@
+<%- include("../partials/top", { title: "Locations", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">Locations</h1>
+    <div class="muted">Track shop areas, cages, benches, trucks, shelves, and nested location structure.</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/locations/new">+ New Location</a>
+  </div>
+</div>
+
+<form method="GET" action="/locations" class="card">
+  <label for="q">Search</label>
+  <div class="search-inline">
+    <input id="q" name="q" value="<%= filters.q %>" placeholder="location name or code" />
+    <button type="submit" class="btn-inline">Apply</button>
+    <a class="link" href="/locations">Clear</a>
+  </div>
+</form>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Code</th>
+        <th>Parent</th>
+        <th>Assets</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% locations.forEach((location) => { %>
+        <tr>
+          <td><a href="/locations/<%= location.id %>"><%= location.name %></a></td>
+          <td><%= location.code || "-" %></td>
+          <td><%= location.parent_location_name || "-" %></td>
+          <td><%= location.asset_count || 0 %></td>
+        </tr>
+      <% }) %>
+      <% if (!locations.length) { %>
+        <tr>
+          <td colspan="4" class="muted">No locations found.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include("../partials/bottom") %>

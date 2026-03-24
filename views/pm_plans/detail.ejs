@@ -1,0 +1,66 @@
+<%- include("../partials/top", { title: plan.plan_name, currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title"><%= plan.plan_name %></h1>
+    <div class="muted"><%= plan.asset_tag %> - <%= plan.asset_name %></div>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="/pm-plans/<%= plan.id %>/edit">Edit</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Plan Details</h2>
+    <div class="item"><div class="muted">Frequency</div><div><b><%= plan.frequency_interval %> <%= plan.frequency_type.toLowerCase() %></b></div></div>
+    <div class="item"><div class="muted">Next due</div><div><b><%= plan.next_due_at ? String(plan.next_due_at).slice(0, 19).replace("T", " ") : "Meter based / unset" %></b></div></div>
+    <div class="item"><div class="muted">Last generated</div><div><b><%= plan.last_generated_at ? String(plan.last_generated_at).slice(0, 19).replace("T", " ") : "-" %></b></div></div>
+    <div class="item"><div class="muted">Assigned to</div><div><b><%= plan.assigned_user_name || "-" %></b></div></div>
+    <div class="item"><div class="muted">Priority</div><div><b><%= plan.priority %></b></div></div>
+    <div class="item" style="padding-bottom:0;"><div class="muted">Instructions</div><div><%= plan.instructions || "No procedure text yet." %></div></div>
+  </div>
+
+  <form method="POST" action="/pm-plans/<%= plan.id %>/generate" class="card">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2 style="margin-top:0;">Generate Work Order</h2>
+    <div class="muted">Manual generation uses the PM service layer so a cron job can call the same logic later.</div>
+    <button type="submit">Generate Ticket Now</button>
+  </form>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Recent PM Tickets</h2>
+    <% if (!recentTickets.length) { %>
+      <div class="muted">No PM-generated tickets yet.</div>
+    <% } else { %>
+      <% recentTickets.forEach((ticket) => { %>
+        <div class="item">
+          <a href="/tickets/<%= ticket.id %>">Ticket #<%= ticket.id %></a>
+          <div class="muted"><%= ticket.status.replaceAll("_", " ") %> • <%= ticket.priority %> • <%= String(ticket.updated_at).slice(0, 19).replace("T", " ") %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Audit Trail</h2>
+    <% if (!audit.length) { %>
+      <div class="muted">No PM audit entries yet.</div>
+    <% } else { %>
+      <% audit.forEach((entry) => { %>
+        <div class="item">
+          <div><b><%= entry.summary %></b></div>
+          <div class="muted"><%= entry.user_name || "System" %> • <%= String(entry.created_at).slice(0, 19).replace("T", " ") %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include("../partials/bottom") %>

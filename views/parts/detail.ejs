@@ -1,0 +1,98 @@
+<%- include("../partials/top", { title: `${part.sku} - ${part.part_name}`, currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <div class="muted"><span class="code"><%= part.sku %></span></div>
+    <h1 class="page-title"><%= part.part_name %></h1>
+    <div class="muted"><%= part.vendor_name || "No vendor" %></div>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="/parts/<%= part.id %>/edit">Edit</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Part Details</h2>
+    <div class="item"><div class="muted">Manufacturer</div><div><b><%= part.manufacturer || "-" %></b></div></div>
+    <div class="item"><div class="muted">Quantity on hand</div><div><b><%= part.quantity_on_hand %></b></div></div>
+    <div class="item"><div class="muted">Reorder point</div><div><b><%= part.reorder_point %></b></div></div>
+    <div class="item"><div class="muted">Unit cost</div><div><b><%= part.unit_cost === null ? "-" : `$${part.unit_cost}` %></b></div></div>
+    <div class="item"><div class="muted">Storage location</div><div><b><%= part.storage_location || "-" %></b></div></div>
+    <div class="item" style="padding-bottom:0;"><div class="muted">Notes</div><div><%= part.notes || "No notes recorded." %></div></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Receive Stock</h2>
+    <form method="POST" action="/parts/<%= part.id %>/receive">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="returnTo" value="/parts/<%= part.id %>">
+      <div class="field">
+        <label for="receive_qty">Quantity</label>
+        <input id="receive_qty" name="quantity" type="number" step="0.01" min="0.01" required />
+      </div>
+      <div class="field">
+        <label for="receive_cost">Unit cost</label>
+        <input id="receive_cost" name="unit_cost" type="number" step="0.01" min="0" />
+      </div>
+      <div class="field">
+        <label for="receive_notes">Notes</label>
+        <textarea id="receive_notes" name="notes" rows="3"></textarea>
+      </div>
+      <button type="submit">Receive Stock</button>
+    </form>
+
+    <hr class="hr" />
+
+    <h2 style="margin-top:0;">Adjust Inventory</h2>
+    <form method="POST" action="/parts/<%= part.id %>/adjust">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="returnTo" value="/parts/<%= part.id %>">
+      <div class="field">
+        <label for="adjust_qty">Adjustment quantity</label>
+        <input id="adjust_qty" name="quantity_change" type="number" step="0.01" required placeholder="Use negative to reduce stock" />
+      </div>
+      <div class="field">
+        <label for="adjust_notes">Reason</label>
+        <textarea id="adjust_notes" name="notes" rows="3"></textarea>
+      </div>
+      <button type="submit">Apply Adjustment</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Recent Transactions</h2>
+    <% if (!transactions.length) { %>
+      <div class="muted">No inventory transactions yet.</div>
+    <% } else { %>
+      <% transactions.forEach((tx) => { %>
+        <div class="item">
+          <div><b><%= tx.transaction_type.replaceAll("_", " ") %></b> <span class="code"><%= tx.quantity_change %></span></div>
+          <div class="muted"><%= tx.performed_by_name || "System" %> • <%= String(tx.created_at).slice(0, 19).replace("T", " ") %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Ticket Usage</h2>
+    <% if (!ticketUsage.length) { %>
+      <div class="muted">This part has not been deducted to tickets yet.</div>
+    <% } else { %>
+      <% ticketUsage.forEach((usage) => { %>
+        <div class="item">
+          <a href="/tickets/<%= usage.ticket_id %>">Ticket #<%= usage.ticket_id %></a>
+          <div class="muted">Qty <%= usage.qty %> • <%= String(usage.created_at).slice(0, 19).replace("T", " ") %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<%- include("../partials/bottom") %>

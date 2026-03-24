@@ -1,0 +1,100 @@
+<%- include("../partials/top", { title: `${asset.asset_tag} - ${asset.equipment_name}`, currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <div class="muted"><span class="code"><%= asset.asset_tag %></span></div>
+    <h1 class="page-title"><%= asset.equipment_name %></h1>
+    <div class="pills">
+      <span class="pill"><span class="dot"></span>Status: <%= asset.status.replaceAll("_", " ") %></span>
+      <span class="pill"><span class="dot"></span>Condition: <%= asset.condition %></span>
+      <% if (asset.department) { %>
+        <span class="pill"><span class="dot"></span>Department: <%= asset.department %></span>
+      <% } %>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn secondary" href="/assets/<%= asset.id %>/edit">Edit</a>
+    <a class="btn" href="/assets/<%= asset.id %>/label">Print Label</a>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Asset Details</h2>
+    <div class="item"><div class="muted">Serial number</div><div><b><%= asset.serial_number || "-" %></b></div></div>
+    <div class="item"><div class="muted">Manufacturer</div><div><b><%= asset.manufacturer || "-" %></b></div></div>
+    <div class="item"><div class="muted">Model</div><div><b><%= asset.model || "-" %></b></div></div>
+    <div class="item"><div class="muted">Location</div><div><b><%= asset.location_name || "-" %></b></div></div>
+    <div class="item">
+      <div class="muted">Parent asset</div>
+      <div>
+        <% if (asset.parent_asset_id) { %>
+          <a href="/assets/<%= asset.parent_asset_id %>"><%= asset.parent_asset_tag %> - <%= asset.parent_equipment_name %></a>
+        <% } else { %>
+          <b>-</b>
+        <% } %>
+      </div>
+    </div>
+    <div class="item"><div class="muted">Purchase date</div><div><b><%= asset.purchase_date ? String(asset.purchase_date).slice(0, 10) : "-" %></b></div></div>
+    <div class="item"><div class="muted">Purchase price</div><div><b><%= asset.purchase_price === null ? "-" : `$${asset.purchase_price}` %></b></div></div>
+    <div class="item" style="padding-bottom:0;">
+      <div class="muted">Notes</div>
+      <div><%= asset.notes || "No notes recorded." %></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">QR / Barcode Foundation</h2>
+    <div class="item"><div class="muted">Stored QR value</div><div><span class="code"><%= asset.qr_code_value %></span></div></div>
+    <div class="item"><div class="muted">Scan route</div><div><span class="code"><%= scanPath %></span></div></div>
+    <div class="item"><div class="muted">Printable target URL</div><div><a href="<%= qrTargetUrl %>"><%= qrTargetUrl %></a></div></div>
+    <div class="muted mt-12">Use this target when generating a QR label with your printer or external QR tooling.</div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0;">Child Assets</h2>
+    <% if (!children.length) { %>
+      <div class="muted">No child assets.</div>
+    <% } else { %>
+      <% children.forEach((child) => { %>
+        <div class="item">
+          <a href="/assets/<%= child.id %>"><%= child.asset_tag %> - <%= child.equipment_name %></a>
+          <div class="muted"><%= child.status.replaceAll("_", " ") %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Ticket History</h2>
+    <% if (!ticketHistory.length) { %>
+      <div class="muted">No tickets linked to this asset yet.</div>
+    <% } else { %>
+      <% ticketHistory.forEach((ticket) => { %>
+        <div class="item">
+          <a href="/tickets/<%= ticket.id %>">Ticket #<%= ticket.id %></a>
+          <div><b><%= ticket.equipment_name %></b></div>
+          <div class="muted"><%= ticket.status.replaceAll("_", " ") %> • <%= ticket.priority %> • <%= String(ticket.updated_at).slice(0, 16).replace("T", " ") %></div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Audit Trail</h2>
+  <% if (!audit.length) { %>
+    <div class="muted">No asset audit entries yet.</div>
+  <% } else { %>
+    <% audit.forEach((entry) => { %>
+      <div class="item">
+        <div><b><%= entry.summary %></b></div>
+        <div class="muted"><%= entry.user_name || "System" %> • <%= String(entry.created_at).slice(0, 19).replace("T", " ") %></div>
+      </div>
+    <% }) %>
+  <% } %>
+</div>
+
+<%- include("../partials/bottom") %>

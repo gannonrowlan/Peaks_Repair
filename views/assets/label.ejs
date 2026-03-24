@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Asset Label</title>
+  <link rel="stylesheet" href="/public/styles.css" />
+  <style>
+    @media print {
+      .no-print { display: none; }
+      body { background: #fff; }
+      .label-sheet { box-shadow: none; border-color: #111; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="card label-sheet">
+      <div class="row row-end no-print">
+        <div>
+          <h1 class="page-title">Asset Label</h1>
+          <div class="muted">Print this page or copy the QR target into your label workflow.</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-inline" onclick="window.print()">Print</button>
+          <a class="link" href="/assets/<%= asset.id %>">Back to asset</a>
+        </div>
+      </div>
+
+      <h2><%= asset.equipment_name %></h2>
+      <p><span class="code"><%= asset.asset_tag %></span></p>
+      <p><b>QR value:</b> <%= asset.qr_code_value %></p>
+      <p><b>Scan path:</b> <%= scanPath %></p>
+      <p><b>Target URL:</b> <%= qrTargetUrl %></p>
+      <p class="muted">This foundation phase stores a stable QR value and scan route so a printed QR can resolve directly to the asset page.</p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<%
+  const buildQuery = (overrides = {}) => {
+    const params = new URLSearchParams();
+    ["q", "status", "location", "sort", "dir"].forEach((key) => {
+      const value = filters?.[key];
+      if (value) params.set(key, value);
+    });
+    Object.entries(overrides).forEach(([key, value]) => {
+      if (value === null || value === undefined || value === "") params.delete(key);
+      else params.set(key, value);
+    });
+    return params.toString();
+  };
+%>
+
+<%- include("../partials/top", { title: "Assets", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">Assets</h1>
+    <div class="muted">Track equipment, hierarchy, location, and ticket history.</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/assets/new">+ New Asset</a>
+  </div>
+</div>
+
+<form method="GET" action="/assets" class="card grid2">
+  <div class="col-span-full">
+    <label for="q">Search</label>
+    <input id="q" name="q" value="<%= filters.q || "" %>" placeholder="asset tag, equipment, serial, model" />
+  </div>
+  <div>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All statuses</option>
+      <% assetStatusOptions.forEach((option) => { %>
+        <option value="<%= option.value %>" <%= filters.status === option.value ? "selected" : "" %>><%= option.label %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div>
+    <label for="location">Location</label>
+    <select id="location" name="location">
+      <option value="">All locations</option>
+      <% locations.forEach((location) => { %>
+        <option value="<%= location.id %>" <%= String(filters.location || "") === String(location.id) ? "selected" : "" %>>
+          <%= location.name %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+  <div>
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      <option value="updated" <%= filters.sort === "updated" ? "selected" : "" %>>Recently updated</option>
+      <option value="equipment_name" <%= filters.sort === "equipment_name" ? "selected" : "" %>>Equipment name</option>
+      <option value="asset_tag" <%= filters.sort === "asset_tag" ? "selected" : "" %>>Asset tag</option>
+      <option value="status" <%= filters.sort === "status" ? "selected" : "" %>>Status</option>
+      <option value="location" <%= filters.sort === "location" ? "selected" : "" %>>Location</option>
+    </select>
+  </div>
+  <div>
+    <label for="dir">Direction</label>
+    <select id="dir" name="dir">
+      <option value="desc" <%= filters.dir === "desc" ? "selected" : "" %>>Descending</option>
+      <option value="asc" <%= filters.dir === "asc" ? "selected" : "" %>>Ascending</option>
+    </select>
+  </div>
+  <div class="col-span-full actions">
+    <button type="submit" class="btn-inline">Apply</button>
+    <a class="link" href="/assets">Clear</a>
+  </div>
+</form>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Asset</th>
+        <th>Tag</th>
+        <th>Status</th>
+        <th>Location</th>
+        <th>Parent</th>
+        <th>Tickets</th>
+        <th>Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% assets.forEach((asset) => { %>
+        <tr>
+          <td>
+            <a href="/assets/<%= asset.id %>"><%= asset.equipment_name %></a>
+            <div class="muted"><%= asset.serial_number || asset.model || "-" %></div>
+          </td>
+          <td><span class="code"><%= asset.asset_tag %></span></td>
+          <td><%= asset.status.replaceAll("_", " ") %></td>
+          <td><%= asset.location_name || "-" %></td>
+          <td>
+            <% if (asset.parent_asset_tag) { %>
+              <a href="/assets/<%= asset.parent_asset_id %>"><%= asset.parent_asset_tag %></a>
+            <% } else { %>
+              <span class="muted">-</span>
+            <% } %>
+          </td>
+          <td><%= asset.ticket_count || 0 %></td>
+          <td><%= asset.updated_at ? String(asset.updated_at).slice(0, 16).replace("T", " ") : "-" %></td>
+        </tr>
+      <% }) %>
+      <% if (!assets.length) { %>
+        <tr>
+          <td colspan="7" class="muted">No assets found.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include("../partials/bottom") %>

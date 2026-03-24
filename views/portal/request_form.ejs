@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= organization.name %> Request Portal</title>
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="card">
+      <h1 class="page-title"><%= organization.name %> Request Portal</h1>
+      <div class="muted">Submit a new issue without logging in. Keep it simple and specific.</div>
+
+      <% if (error) { %>
+        <p class="error"><%= error %></p>
+      <% } %>
+
+      <form method="POST" action="/portal/<%= organization.id %>/request">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="grid2">
+          <div class="field">
+            <label for="submitted_by_name">Your name</label>
+            <input id="submitted_by_name" name="submitted_by_name" value="<%= form.submitted_by_name || "" %>" required />
+          </div>
+          <div class="field">
+            <label for="submitted_by_email">Your email</label>
+            <input id="submitted_by_email" name="submitted_by_email" type="email" value="<%= form.submitted_by_email || "" %>" required />
+          </div>
+          <div class="field col-span-full">
+            <label for="title">Issue title</label>
+            <input id="title" name="title" value="<%= form.title || "" %>" required placeholder="Mixer output intermittent, uplight power issue..." />
+          </div>
+          <div class="field col-span-full">
+            <label for="description">What is happening?</label>
+            <textarea id="description" name="description" rows="6" required><%= form.description || "" %></textarea>
+          </div>
+          <div class="field">
+            <label for="location_id">Location</label>
+            <select id="location_id" name="location_id">
+              <option value="">Unknown / not listed</option>
+              <% locations.forEach((location) => { %>
+                <option value="<%= location.id %>" <%= String(form.location_id || "") === String(location.id) ? "selected" : "" %>>
+                  <%= location.name %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+              <% priorityOptions.forEach((option) => { %>
+                <option value="<%= option.value %>" <%= String(form.priority || "MEDIUM") === option.value ? "selected" : "" %>><%= option.label %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="field sr-only">
+            <label for="company">Company</label>
+            <input id="company" name="company" value="<%= form.company || "" %>" autocomplete="off" tabindex="-1" />
+          </div>
+        </div>
+        <button type="submit">Submit Request</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

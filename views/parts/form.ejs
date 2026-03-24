@@ -1,0 +1,75 @@
+<%- include("../partials/top", { title: isEdit ? "Edit Part" : "New Part", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title"><%= isEdit ? "Edit Part" : "New Part" %></h1>
+    <div class="muted">Store practical stock data without turning this into ERP overhead.</div>
+  </div>
+  <div class="actions">
+    <a class="link" href="/parts">Back to parts</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="POST" action="<%= isEdit ? `/parts/${partId}` : '/parts' %>" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="grid2">
+    <div class="field">
+      <label for="sku">SKU</label>
+      <input id="sku" name="sku" value="<%= form.sku %>" required />
+    </div>
+    <div class="field">
+      <label for="part_name">Part name</label>
+      <input id="part_name" name="part_name" value="<%= form.part_name %>" required />
+    </div>
+    <div class="field">
+      <label for="manufacturer">Manufacturer</label>
+      <input id="manufacturer" name="manufacturer" value="<%= form.manufacturer %>" />
+    </div>
+    <div class="field">
+      <label for="vendor_id">Vendor</label>
+      <select id="vendor_id" name="vendor_id">
+        <option value="">No vendor</option>
+        <% vendors.forEach((vendor) => { %>
+          <option value="<%= vendor.id %>" <%= String(form.vendor_id || "") === String(vendor.id) ? "selected" : "" %>>
+            <%= vendor.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="quantity_on_hand">Quantity on hand</label>
+      <input id="quantity_on_hand" type="number" step="0.01" min="0" name="quantity_on_hand" value="<%= form.quantity_on_hand %>" />
+    </div>
+    <div class="field">
+      <label for="reorder_point">Reorder point</label>
+      <input id="reorder_point" type="number" step="0.01" min="0" name="reorder_point" value="<%= form.reorder_point %>" />
+    </div>
+    <div class="field">
+      <label for="unit_cost">Unit cost</label>
+      <input id="unit_cost" type="number" step="0.01" min="0" name="unit_cost" value="<%= form.unit_cost %>" />
+    </div>
+    <div class="field">
+      <label for="storage_location">Storage location</label>
+      <input id="storage_location" name="storage_location" value="<%= form.storage_location %>" placeholder="Shelf, bin, truck, cage..." />
+    </div>
+    <div class="field">
+      <label class="checkbox">
+        <input type="checkbox" name="active" value="1" <%= form.active ? "checked" : "" %> />
+        Active
+      </label>
+    </div>
+    <div class="field col-span-full">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="5"><%= form.notes %></textarea>
+    </div>
+  </div>
+
+  <button type="submit"><%= isEdit ? "Save Part" : "Create Part" %></button>
+</form>
+
+<%- include("../partials/bottom") %>

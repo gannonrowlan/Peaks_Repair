@@ -1,0 +1,104 @@
+<%- include("../partials/top", { title: isEdit ? "Edit Asset" : "New Asset", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title"><%= isEdit ? "Edit Asset" : "New Asset" %></h1>
+    <div class="muted">Keep equipment records tied to your org, location, and ticket history.</div>
+  </div>
+  <div class="actions">
+    <a class="link" href="/assets">Back to assets</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="POST" action="<%= isEdit ? `/assets/${assetId}` : '/assets' %>" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="grid2">
+    <div class="field">
+      <label for="asset_tag">Asset tag</label>
+      <input id="asset_tag" name="asset_tag" value="<%= form.asset_tag %>" required />
+    </div>
+    <div class="field">
+      <label for="equipment_name">Equipment name</label>
+      <input id="equipment_name" name="equipment_name" value="<%= form.equipment_name %>" required />
+    </div>
+    <div class="field">
+      <label for="serial_number">Serial number</label>
+      <input id="serial_number" name="serial_number" value="<%= form.serial_number %>" />
+    </div>
+    <div class="field">
+      <label for="manufacturer">Manufacturer</label>
+      <input id="manufacturer" name="manufacturer" value="<%= form.manufacturer %>" />
+    </div>
+    <div class="field">
+      <label for="model">Model</label>
+      <input id="model" name="model" value="<%= form.model %>" />
+    </div>
+    <div class="field">
+      <label for="department">Department</label>
+      <input id="department" name="department" value="<%= form.department %>" placeholder="Lighting, Audio, Shop, Rentals..." />
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <% assetStatusOptions.forEach((option) => { %>
+          <option value="<%= option.value %>" <%= form.status === option.value ? "selected" : "" %>><%= option.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="condition">Condition</label>
+      <select id="condition" name="condition">
+        <% assetConditionOptions.forEach((option) => { %>
+          <option value="<%= option.value %>" <%= form.condition === option.value ? "selected" : "" %>><%= option.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="purchase_date">Purchase date</label>
+      <input id="purchase_date" type="date" name="purchase_date" value="<%= form.purchase_date %>" />
+    </div>
+    <div class="field">
+      <label for="purchase_price">Purchase price</label>
+      <input id="purchase_price" type="number" step="0.01" min="0" name="purchase_price" value="<%= form.purchase_price %>" />
+    </div>
+    <div class="field">
+      <label for="current_location_id">Current location</label>
+      <select id="current_location_id" name="current_location_id">
+        <option value="">Unassigned</option>
+        <% locations.forEach((location) => { %>
+          <option value="<%= location.id %>" <%= String(form.current_location_id || "") === String(location.id) ? "selected" : "" %>>
+            <%= location.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="parent_asset_id">Parent asset</label>
+      <select id="parent_asset_id" name="parent_asset_id">
+        <option value="">None</option>
+        <% parentAssetOptions.forEach((asset) => { %>
+          <option value="<%= asset.id %>" <%= String(form.parent_asset_id || "") === String(asset.id) ? "selected" : "" %>>
+            <%= asset.asset_tag %> - <%= asset.equipment_name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field col-span-full">
+      <label for="qr_code_value">QR code value</label>
+      <input id="qr_code_value" name="qr_code_value" value="<%= form.qr_code_value %>" placeholder="Leave blank to generate a stable value automatically" />
+    </div>
+    <div class="field col-span-full">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="5"><%= form.notes %></textarea>
+    </div>
+  </div>
+
+  <button type="submit"><%= isEdit ? "Save Asset" : "Create Asset" %></button>
+</form>
+
+<%- include("../partials/bottom") %>

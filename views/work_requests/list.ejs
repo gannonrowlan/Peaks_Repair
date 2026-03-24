@@ -1,0 +1,92 @@
+<%- include("../partials/top", { title: "Work Requests", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">Work Requests</h1>
+    <div class="muted">Separate incoming requests from active repair tickets so approvals stay clean.</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/work-requests/new">+ New Work Request</a>
+  </div>
+</div>
+
+<div class="card toolbar-card">
+  <span class="pill"><span class="dot"></span>New: <%= counts.NEW %></span>
+  <span class="pill"><span class="dot"></span>Approved: <%= counts.APPROVED %></span>
+  <span class="pill"><span class="dot"></span>Declined: <%= counts.DECLINED %></span>
+  <span class="pill"><span class="dot"></span>Converted: <%= counts.CONVERTED %></span>
+</div>
+
+<form method="GET" action="/work-requests" class="card grid2">
+  <div class="col-span-full">
+    <label for="q">Search</label>
+    <input id="q" name="q" value="<%= filters.q %>" placeholder="title, description, requester" />
+  </div>
+  <div>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All statuses</option>
+      <% statusOptions.forEach((option) => { %>
+        <option value="<%= option.value %>" <%= filters.status === option.value ? "selected" : "" %>><%= option.label %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div>
+    <label for="source">Source</label>
+    <select id="source" name="source">
+      <option value="">All sources</option>
+      <% sourceOptions.forEach((option) => { %>
+        <option value="<%= option.value %>" <%= filters.source === option.value ? "selected" : "" %>><%= option.label %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="col-span-full actions">
+    <button type="submit" class="btn-inline">Apply</button>
+    <a class="link" href="/work-requests">Clear</a>
+  </div>
+</form>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Request</th>
+        <th>Requester</th>
+        <th>Source</th>
+        <th>Asset / Location</th>
+        <th>Priority</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% workRequests.forEach((request) => { %>
+        <tr>
+          <td>
+            <a href="/work-requests/<%= request.id %>"><%= request.title %></a>
+            <div class="muted"><%= String(request.created_at).slice(0, 16).replace("T", " ") %></div>
+          </td>
+          <td>
+            <%= request.submitted_by_name %>
+            <div class="muted"><%= request.submitted_by_email || "-" %></div>
+          </td>
+          <td><%= request.source.replaceAll("_", " ") %></td>
+          <td>
+            <%= request.asset_name || request.location_name || "-" %>
+            <% if (request.asset_tag) { %>
+              <div class="muted"><%= request.asset_tag %></div>
+            <% } %>
+          </td>
+          <td><%= request.priority %></td>
+          <td><%= request.status %></td>
+        </tr>
+      <% }) %>
+      <% if (!workRequests.length) { %>
+        <tr>
+          <td colspan="6" class="muted">No work requests found.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include("../partials/bottom") %>

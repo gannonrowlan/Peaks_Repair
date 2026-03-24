@@ -1,0 +1,52 @@
+<%- include("../partials/top", { title: "Vendors", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">Vendors</h1>
+    <div class="muted">Track preferred suppliers tied to parts and purchase orders.</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/vendors/new">+ New Vendor</a>
+  </div>
+</div>
+
+<form method="GET" action="/vendors" class="card">
+  <label for="q">Search</label>
+  <div class="search-inline">
+    <input id="q" name="q" value="<%= filters.q %>" placeholder="name, code, email" />
+    <button type="submit" class="btn-inline">Apply</button>
+    <a class="link" href="/vendors">Clear</a>
+  </div>
+</form>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Vendor</th>
+        <th>Code</th>
+        <th>Contact</th>
+        <th>Parts</th>
+        <th>POs</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% vendors.forEach((vendor) => { %>
+        <tr>
+          <td><a href="/vendors/<%= vendor.id %>"><%= vendor.name %></a></td>
+          <td><%= vendor.code || "-" %></td>
+          <td><%= vendor.contact_email || vendor.phone || "-" %></td>
+          <td><%= vendor.part_count || 0 %></td>
+          <td><%= vendor.purchase_order_count || 0 %></td>
+        </tr>
+      <% }) %>
+      <% if (!vendors.length) { %>
+        <tr>
+          <td colspan="5" class="muted">No vendors found.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include("../partials/bottom") %>

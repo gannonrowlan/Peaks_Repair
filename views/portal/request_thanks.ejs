@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Request Submitted</title>
+  <link rel="stylesheet" href="/public/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <div class="card">
+      <h1 class="page-title">Request Submitted</h1>
+      <div class="muted">Thanks. <%= organization.name %> can now review and approve this request.</div>
+      <p><a href="/portal/<%= organization.id %>/request">Submit another request</a></p>
+    </div>
+  </main>
+</body>
+</html>

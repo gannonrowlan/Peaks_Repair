@@ -1,0 +1,49 @@
+<%- include("../partials/top", { title: isEdit ? "Edit Location" : "New Location", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title"><%= isEdit ? "Edit Location" : "New Location" %></h1>
+    <div class="muted">Use parent/child structure to mirror real shop layout.</div>
+  </div>
+  <div class="actions">
+    <a class="link" href="/locations">Back to locations</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="POST" action="<%= isEdit ? `/locations/${locationId}` : '/locations' %>" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="grid2">
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" value="<%= form.name %>" required />
+    </div>
+    <div class="field">
+      <label for="code">Code</label>
+      <input id="code" name="code" value="<%= form.code %>" placeholder="Optional short code" />
+    </div>
+    <div class="field col-span-full">
+      <label for="parent_location_id">Parent location</label>
+      <select id="parent_location_id" name="parent_location_id">
+        <option value="">None</option>
+        <% locations.forEach((location) => { %>
+          <option value="<%= location.id %>" <%= String(form.parent_location_id || "") === String(location.id) ? "selected" : "" %>>
+            <%= location.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field col-span-full">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="5"><%= form.notes %></textarea>
+    </div>
+  </div>
+
+  <button type="submit"><%= isEdit ? "Save Location" : "Create Location" %></button>
+</form>
+
+<%- include("../partials/bottom") %>

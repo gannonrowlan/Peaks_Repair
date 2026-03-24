@@ -1,0 +1,56 @@
+<%- include("../partials/top", { title: isEdit ? "Edit Vendor" : "New Vendor", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title"><%= isEdit ? "Edit Vendor" : "New Vendor" %></h1>
+    <div class="muted">Keep vendor records lightweight and useful.</div>
+  </div>
+  <div class="actions">
+    <a class="link" href="/vendors">Back to vendors</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="POST" action="<%= isEdit ? `/vendors/${vendorId}` : '/vendors' %>" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="grid2">
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" value="<%= form.name %>" required />
+    </div>
+    <div class="field">
+      <label for="code">Code</label>
+      <input id="code" name="code" value="<%= form.code %>" />
+    </div>
+    <div class="field">
+      <label for="contact_name">Contact name</label>
+      <input id="contact_name" name="contact_name" value="<%= form.contact_name %>" />
+    </div>
+    <div class="field">
+      <label for="contact_email">Contact email</label>
+      <input id="contact_email" name="contact_email" type="email" value="<%= form.contact_email %>" />
+    </div>
+    <div class="field">
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" value="<%= form.phone %>" />
+    </div>
+    <div class="field">
+      <label class="checkbox">
+        <input type="checkbox" name="active" value="1" <%= form.active ? "checked" : "" %> />
+        Active
+      </label>
+    </div>
+    <div class="field col-span-full">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="5"><%= form.notes %></textarea>
+    </div>
+  </div>
+
+  <button type="submit"><%= isEdit ? "Save Vendor" : "Create Vendor" %></button>
+</form>
+
+<%- include("../partials/bottom") %>

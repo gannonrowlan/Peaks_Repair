@@ -1,0 +1,83 @@
+<%- include("../partials/top", { title: "Parts", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title">Parts Catalog</h1>
+    <div class="muted">Reusable inventory with receive, adjust, low-stock visibility, and ticket deduction.</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/parts/new">+ New Part</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="GET" action="/parts" class="card grid2">
+  <div class="col-span-full">
+    <label for="q">Search</label>
+    <input id="q" name="q" value="<%= filters.q %>" placeholder="sku, part name, manufacturer, storage location" />
+  </div>
+  <div>
+    <label for="lowStock">Low stock only</label>
+    <select id="lowStock" name="lowStock">
+      <option value="">All parts</option>
+      <option value="1" <%= filters.lowStock === "1" ? "selected" : "" %>>Low stock only</option>
+    </select>
+  </div>
+  <div>
+    <label for="active">Active</label>
+    <select id="active" name="active">
+      <option value="">All parts</option>
+      <option value="1" <%= filters.active === "1" ? "selected" : "" %>>Active only</option>
+      <option value="0" <%= filters.active === "0" ? "selected" : "" %>>Inactive only</option>
+    </select>
+  </div>
+  <div class="col-span-full actions">
+    <button type="submit" class="btn-inline">Apply</button>
+    <a class="link" href="/parts">Clear</a>
+  </div>
+</form>
+
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Part</th>
+        <th>SKU</th>
+        <th>Vendor</th>
+        <th>On hand</th>
+        <th>Reorder point</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% parts.forEach((part) => { %>
+        <tr class="<%= Number(part.quantity_on_hand) <= Number(part.reorder_point) ? 'row-alert' : '' %>">
+          <td>
+            <a href="/parts/<%= part.id %>"><%= part.part_name %></a>
+            <div class="muted"><%= part.manufacturer || "-" %></div>
+          </td>
+          <td><span class="code"><%= part.sku %></span></td>
+          <td><%= part.vendor_name || "-" %></td>
+          <td><%= part.quantity_on_hand %></td>
+          <td><%= part.reorder_point %></td>
+          <td>
+            <%= part.active ? "Active" : "Inactive" %>
+            <% if (Number(part.quantity_on_hand) <= Number(part.reorder_point)) { %>
+              <div class="muted">Low stock</div>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!parts.length) { %>
+        <tr>
+          <td colspan="6" class="muted">No parts found.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include("../partials/bottom") %>

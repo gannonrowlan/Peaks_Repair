@@ -1,0 +1,97 @@
+<%- include("../partials/top", { title: isEdit ? "Edit PM Plan" : "New PM Plan", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title"><%= isEdit ? "Edit PM Plan" : "New PM Plan" %></h1>
+    <div class="muted">Build recurrence now so safe scheduled generation can be added later.</div>
+  </div>
+  <div class="actions">
+    <a class="link" href="/pm-plans">Back to PM plans</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="POST" action="<%= isEdit ? `/pm-plans/${pmPlanId}` : '/pm-plans' %>" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="grid2">
+    <div class="field col-span-full">
+      <label for="plan_name">Plan name</label>
+      <input id="plan_name" name="plan_name" value="<%= form.plan_name %>" required />
+    </div>
+    <div class="field">
+      <label for="asset_id">Asset</label>
+      <select id="asset_id" name="asset_id" required>
+        <option value="">Select an asset</option>
+        <% assets.forEach((asset) => { %>
+          <option value="<%= asset.id %>" <%= String(form.asset_id || "") === String(asset.id) ? "selected" : "" %>>
+            <%= asset.asset_tag %> - <%= asset.equipment_name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="location_id">Location</label>
+      <select id="location_id" name="location_id">
+        <option value="">No location override</option>
+        <% locations.forEach((location) => { %>
+          <option value="<%= location.id %>" <%= String(form.location_id || "") === String(location.id) ? "selected" : "" %>>
+            <%= location.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="frequency_type">Frequency type</label>
+      <select id="frequency_type" name="frequency_type">
+        <% frequencyOptions.forEach((option) => { %>
+          <option value="<%= option.value %>" <%= form.frequency_type === option.value ? "selected" : "" %>><%= option.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="frequency_interval">Frequency interval</label>
+      <input id="frequency_interval" type="number" min="1" name="frequency_interval" value="<%= form.frequency_interval %>" />
+    </div>
+    <div class="field">
+      <label for="next_due_at">Next due at</label>
+      <input id="next_due_at" type="datetime-local" name="next_due_at" value="<%= form.next_due_at %>" />
+    </div>
+    <div class="field">
+      <label for="assigned_to_user_id">Assign to</label>
+      <select id="assigned_to_user_id" name="assigned_to_user_id">
+        <option value="">Unassigned</option>
+        <% users.forEach((user) => { %>
+          <option value="<%= user.id %>" <%= String(form.assigned_to_user_id || "") === String(user.id) ? "selected" : "" %>>
+            <%= user.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <% priorityOptions.forEach((option) => { %>
+          <option value="<%= option.value %>" <%= form.priority === option.value ? "selected" : "" %>><%= option.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label class="checkbox">
+        <input type="checkbox" name="active" value="1" <%= form.active ? "checked" : "" %> />
+        Active
+      </label>
+    </div>
+    <div class="field col-span-full">
+      <label for="instructions">Instructions / procedure</label>
+      <textarea id="instructions" name="instructions" rows="6"><%= form.instructions %></textarea>
+    </div>
+  </div>
+
+  <button type="submit"><%= isEdit ? "Save PM Plan" : "Create PM Plan" %></button>
+</form>
+
+<%- include("../partials/bottom") %>

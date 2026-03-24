@@ -1,0 +1,84 @@
+<%- include("partials/top", { title: "Login", currentUser, csrfToken }) %>
+
+<%
+  const safeOrgId = (typeof orgId !== "undefined" && orgId) ? orgId : "";
+  const safeEmail = (typeof email !== "undefined" && email) ? email : "";
+  const safeRemember = (typeof remember !== "undefined" && remember) ? true : false;
+  const safeReturnTo = (typeof returnTo !== "undefined" && returnTo) ? String(returnTo) : "/tickets";
+
+  const hasError = (typeof error !== "undefined" && error);
+%>
+
+<h1>Login</h1>
+
+<% if (hasError) { %>
+  <p id="loginError" class="error" role="alert" aria-live="polite"><%= error %></p>
+<% } %>
+
+<form method="POST" action="/login" class="card" autocomplete="on">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="returnTo" value="<%= safeReturnTo %>">
+
+  <div class="field">
+    <label for="orgId">Org ID</label>
+    <input
+      id="orgId"
+      name="orgId"
+      required
+      autofocus
+      inputmode="text"
+      autocapitalize="none"
+      spellcheck="false"
+      maxlength="64"
+      value="<%= safeOrgId %>"
+      <%= hasError ? 'aria-invalid="true" aria-describedby="loginError"' : '' %>
+    />
+  </div>
+
+  <div class="field">
+    <label for="email">Email</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      required
+      autocomplete="username"
+      autocapitalize="none"
+      spellcheck="false"
+      value="<%= safeEmail %>"
+      <%= hasError ? 'aria-invalid="true" aria-describedby="loginError"' : '' %>
+    />
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <input
+      id="password"
+      name="password"
+      type="password"
+      required
+      autocomplete="current-password"
+      <%= hasError ? 'aria-invalid="true" aria-describedby="loginError"' : '' %>
+    />
+  </div>
+
+  <div class="field">
+    <label class="checkbox">
+      <input type="checkbox" id="showPassword" />
+      Show password
+    </label>
+  </div>
+
+  <div class="field">
+    <label class="checkbox">
+      <input type="checkbox" name="remember" value="1" <%= safeRemember ? "checked" : "" %> />
+      Remember me
+    </label>
+  </div>
+
+  <button type="submit">Sign in</button>
+</form>
+
+<script src="/public/js/login.js" defer></script>
+
+<%- include("partials/bottom") %>

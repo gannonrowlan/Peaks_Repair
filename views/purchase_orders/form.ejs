@@ -1,0 +1,53 @@
+<%- include("../partials/top", { title: isEdit ? "Edit Purchase Order" : "New Purchase Order", currentUser, csrfToken }) %>
+
+<div class="row row-end">
+  <div>
+    <h1 class="page-title"><%= isEdit ? "Edit Purchase Order" : "New Purchase Order" %></h1>
+    <div class="muted">Keep the PO header simple, then add line items on the detail page.</div>
+  </div>
+  <div class="actions">
+    <a class="link" href="/purchase-orders">Back to purchase orders</a>
+  </div>
+</div>
+
+<% if (error) { %>
+  <p class="error"><%= error %></p>
+<% } %>
+
+<form method="POST" action="<%= isEdit ? `/purchase-orders/${purchaseOrderId}` : '/purchase-orders' %>" class="card">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="grid2">
+    <div class="field">
+      <label for="po_number">PO number</label>
+      <input id="po_number" name="po_number" value="<%= form.po_number %>" required />
+    </div>
+    <div class="field">
+      <label for="vendor_id">Vendor</label>
+      <select id="vendor_id" name="vendor_id">
+        <option value="">No vendor selected</option>
+        <% vendors.forEach((vendor) => { %>
+          <option value="<%= vendor.id %>" <%= String(form.vendor_id || "") === String(vendor.id) ? "selected" : "" %>>
+            <%= vendor.name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <% statusOptions.forEach((option) => { %>
+          <option value="<%= option.value %>" <%= form.status === option.value ? "selected" : "" %>><%= option.label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field col-span-full">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="5"><%= form.notes %></textarea>
+    </div>
+  </div>
+
+  <button type="submit"><%= isEdit ? "Save Purchase Order" : "Create Purchase Order" %></button>
+</form>
+
+<%- include("../partials/bottom") %>
